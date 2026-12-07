@@ -7,10 +7,10 @@
   <title>Pentasuma · La suma oculta</title>
   <link rel="icon" type="image/svg+xml" href="assets/flor.svg">
   <link rel="preload" href="assets/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script defer src="engine.js"></script>
-  <script defer src="board.js"></script>
-  <script defer src="game.js"></script>
+  <script defer src="board.js?v=3"></script>
+  <script defer src="game.js?v=3"></script>
 </head>
 <body data-phase="play">
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -57,11 +57,8 @@
           <i class="reg reg-bl" aria-hidden="true"></i><i class="reg reg-br" aria-hidden="true"></i>
         </div>
         <div class="answer-tray" id="answer-tray">
-          <div class="tray-prompt">
-            <div class="tray-label" id="choice-label">Elige la suma</div>
-            <output id="center-readout" aria-live="off" hidden></output>
-          </div>
-          <div class="choices" id="choices" role="group" aria-labelledby="choice-label" aria-describedby="center-readout"></div>
+          <div class="tray-label" id="choice-label">Elige la suma</div>
+          <div class="choices" id="choices" role="group" aria-labelledby="choice-label"></div>
         </div>
         <p id="feedback" aria-live="polite" aria-atomic="true"></p>
         <div class="win-tray" id="win-tray" hidden>
@@ -94,7 +91,7 @@
       <p>En un grupo de cinco números, busca dos que, al sumarse, den un tercero del mismo grupo.</p>
       <div class="math-example" aria-label="Ejemplo: dos más cinco es igual a siete"><span>2</span> + <span>5</span> = <b>7</b></div>
       <p>En este ejemplo tocarías el <strong>7</strong>. Puedes tocar el tablero o los botones de debajo.</p>
-      <p>Cada respuesta ocupa un lugar en el centro. Al reunir las cinco, aparecerá una operación con dos huecos. Complétala usando los números de la flor, primero el sumando que falta y después el resultado.</p>
+      <p>Cada respuesta pasa al centro. Cuando estén las cinco, juega igual que en un pétalo. Toca el número que es la suma de otros dos para completar la flor.</p>
       <button type="button" class="primary-button dialog-close">Entendido<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
     </div>
   </dialog>

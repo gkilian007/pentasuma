@@ -24,7 +24,7 @@
   }
 
   function initialState(seed = 'demo') {
-    return { seed, active: 0, solved: Array(5).fill(false), partnerFound: false, won: false };
+    return { seed, active: 0, solved: Array(5).fill(false), won: false };
   }
 
   function restore(marker) {
@@ -36,8 +36,7 @@
       const incomplete = data.solved.indexOf(false);
       const active = incomplete >= 0 && data.solved[data.active] ? incomplete : data.active;
       const won = data.won && incomplete === -1;
-      const partnerFound = incomplete === -1 && (won || data.partnerFound === true);
-      return { seed: data.seed, solved: data.solved, active, partnerFound, won };
+      return { seed: data.seed, solved: data.solved, active, won };
     } catch { return initialState(); }
   }
 
@@ -74,10 +73,7 @@
     }
     const next = state.solved.indexOf(false);
     if (next !== -1 && state.solved[state.active]) state.active = next;
-    if (next === -1) {
-      state.won ||= read(progressKey(state.seed, 'won')) === '1';
-      state.partnerFound ||= state.won || read(progressKey(state.seed, 'partner')) === '1';
-    }
+    if (next === -1 && read(progressKey(state.seed, 'won')) === '1') state.won = true;
   }
 
   function synchronize() {
@@ -85,7 +81,6 @@
     const replaced = boardMarker !== marker;
     const count = state.solved.filter(Boolean).length;
     const wasWon = state.won;
-    const hadPartner = state.partnerFound;
     if (replaced) {
       boardMarker = marker;
       state = restore(marker);
@@ -93,7 +88,7 @@
       if (byId('reset-dialog').open) byId('reset-dialog').close();
     }
     readProgress(replaced);
-    if (replaced || wasWon !== state.won || hadPartner !== state.partnerFound || count !== state.solved.filter(Boolean).length) {
+    if (replaced || wasWon !== state.won || count !== state.solved.filter(Boolean).length) {
       clearMarks();
       notify();
       render();
@@ -168,58 +163,19 @@
     render();
   }
 
-  function pickCenter(index) {
-    const solution = SumaEngine.solveGroup(puzzle.final);
-    const [anchor, partner] = solution.pair;
-    const picked = puzzle.final[index];
-    const target = state.partnerFound ? solution.answer : partner;
-    if (picked !== target) {
-      wrong = { group: -1, index };
-      let message;
-      if (state.partnerFound) message = 'Vuelve a sumar ' + anchor + ' y ' + partner + '. ¿Qué pétalo tiene el resultado?';
-      else if (picked === anchor) message = 'El ' + anchor + ' ya está en la operación. Elige otro pétalo.';
-      else message = anchor + ' + ' + picked + ' = ' + (anchor + picked) + '. Busca una suma que aparezca en otro pétalo.';
-      notify(message, 'wrong');
-      chime('wrong');
-      return;
-    }
-    clearMarks();
-    if (!state.partnerFound) {
-      state.partnerFound = true;
-      write(progressKey(state.seed, 'partner'), '1');
-      notify('¡Encaja! Ahora elige el resultado de ' + anchor + ' + ' + partner + '.');
-      chime('correct');
-      return;
-    }
-    state.won = true;
-    write(progressKey(state.seed, 'won'), '1');
-    notify('¡Correcto! ' + equation(solution) + '. Has completado la flor.');
-    chime('win');
-  }
-
   function pick(groupIndex, index) {
-    const hadPartner = state.partnerFound;
     if (synchronize()) return;
     const stage = phase();
-    if (stage === 'won' || (stage === 'final') !== (groupIndex === -1)) return;
-    if (stage === 'final') {
-      // Another tab may have filled the visible blank just before this tap.
-      if (hadPartner !== state.partnerFound) return;
-      const moveFocus = buttons.contains(document.activeElement) || board.contains(document.activeElement);
-      justSolved = null;
-      pickCenter(index);
-      render();
-      if (state.won && moveFocus) byId('win-next').focus({ preventScroll: true });
-      return;
-    }
-    if (state.solved[groupIndex]) return;
-    const values = puzzle.groups[groupIndex];
+    const isCenter = groupIndex === -1;
+    if (stage === 'won' || (stage === 'final') !== isCenter || (!isCenter && state.solved[groupIndex])) return;
+    const values = isCenter ? puzzle.final : puzzle.groups[groupIndex];
     const solution = SumaEngine.solveGroup(values);
-    if (state.active !== groupIndex) {
+    const moveFocus = buttons.contains(document.activeElement) || board.contains(document.activeElement);
+    if (!isCenter && state.active !== groupIndex) {
       clearMarks();
+      state.active = groupIndex;
       write(progressKey(state.seed, 'active'), String(groupIndex));
     }
-    state.active = groupIndex;
     justSolved = null;
     if (values[index] !== solution.answer) {
       wrong = { group: groupIndex, index };
@@ -227,17 +183,25 @@
       chime('wrong');
     } else {
       clearMarks();
-      state.solved[groupIndex] = true;
-      write(progressKey(state.seed, groupIndex), '1');
-      justSolved = groupIndex;
-      const next = state.solved.indexOf(false);
-      if (next !== -1) state.active = next;
-      notify(next === -1
-        ? equation(solution) + '. El centro está listo. Elige el sumando que falta.'
-        : '¡Bien! ' + equation(solution) + '. El ' + solution.answer + ' pasa al centro. Sigue con el grupo ' + letters[next] + '.');
-      chime('correct');
+      if (isCenter) {
+        state.won = true;
+        write(progressKey(state.seed, 'won'), '1');
+        notify('¡Correcto! ' + equation(solution) + '. Has completado la flor.');
+        chime('win');
+      } else {
+        state.solved[groupIndex] = true;
+        write(progressKey(state.seed, groupIndex), '1');
+        justSolved = groupIndex;
+        const next = state.solved.indexOf(false);
+        if (next !== -1) state.active = next;
+        notify(next === -1
+          ? equation(solution) + '. Ahora toca en el centro el número que es la suma de otros dos.'
+          : '¡Bien! ' + equation(solution) + '. El ' + solution.answer + ' pasa al centro. Sigue con el grupo ' + letters[next] + '.');
+        chime('correct');
+      }
     }
     render();
+    if (state.won && moveFocus) byId('win-next').focus({ preventScroll: true });
   }
 
   function showHint() {
@@ -245,20 +209,10 @@
     const stage = phase();
     if (stage === 'won') return;
     const group = stage === 'final' ? puzzle.final : puzzle.groups[state.active];
-    const solution = SumaEngine.solveGroup(group);
-    const [first, second] = solution.pair;
+    hint = SumaEngine.solveGroup(group).pair[0];
     wrong = null;
     justSolved = null;
-    if (stage === 'play') {
-      hint = first;
-      notify('El ' + hint + ' es uno de los sumandos. ¿Qué otro número puedes sumarle?', 'hint');
-    } else if (!state.partnerFound) {
-      hint = second;
-      notify('Prueba a sumar el ' + second + ' al ' + first + '. ¿Ves el resultado en otro pétalo?', 'hint');
-    } else {
-      hint = solution.answer;
-      notify('El resultado de ' + first + ' + ' + second + ' viene justo después del ' + (solution.answer - 1) + '.', 'hint');
-    }
+    notify('El ' + hint + ' es uno de los sumandos. ¿Qué otro número puedes sumarle?', 'hint');
     render();
   }
 
@@ -300,11 +254,7 @@
     const isPlay = stage === 'play';
     const completed = state.solved.filter(Boolean).length;
     const finalSolution = SumaEngine.solveGroup(puzzle.final);
-    const [anchor, partner] = finalSolution.pair;
-    const centerEquation = anchor + ' + ' + (state.partnerFound ? partner : '?') + ' = ' + (state.won ? finalSolution.answer : '?');
-    const centerPrompt = state.partnerFound ? 'Elige el resultado' : 'Elige el sumando que falta';
     document.body.dataset.phase = stage;
-    document.body.dataset.centerStep = isPlay ? 'collect' : state.won ? 'done' : state.partnerFound ? 'total' : 'partner';
     byId('solved-count').textContent = completed;
     byId('current-group').textContent = isPlay ? 'Grupo ' + letters[state.active] : state.won ? 'Flor completa' : 'Centro de la flor';
     byId('tip').hidden = state.won;
@@ -312,10 +262,6 @@
     byId('answer-tray').hidden = state.won;
     byId('win-tray').hidden = !state.won;
     byId('win-equation').textContent = state.won ? equation(finalSolution) : '';
-    byId('choice-label').textContent = isPlay ? 'Elige la suma' : centerPrompt;
-    const centerReadout = byId('center-readout');
-    centerReadout.hidden = stage !== 'final';
-    centerReadout.textContent = stage === 'final' ? centerEquation : '';
     const values = isPlay ? puzzle.groups[state.active] : puzzle.final;
     Array.from(buttons.children).forEach((button, index) => {
       button.textContent = values[index];
@@ -334,12 +280,12 @@
     const finalTrack = byId('final-track');
     finalTrack.classList.toggle('active', !isPlay);
     setIcon(finalTrack, isPlay ? 'lock' : state.won ? 'check' : 'flag');
-    byId('final-caption').textContent = isPlay ? 'Cada pétalo aporta un número' : state.won ? centerEquation : centerPrompt;
+    byId('final-caption').textContent = isPlay ? 'Cada pétalo aporta un número' : state.won ? equation(finalSolution) : 'Elige la suma';
     SumaBoard.draw(board, {
       groups: puzzle.groups, final: puzzle.final, solved: state.solved, active: state.active,
       phase: stage, onPick: pick, onGroup: selectGroup, hint, wrong, justSolved,
       winningNumber: finalSolution.answer,
-      center: { anchor, partner, total: finalSolution.answer, partnerFound: state.partnerFound }
+      finalSolution
     });
   }
 

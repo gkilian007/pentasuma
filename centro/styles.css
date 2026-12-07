@@ -67,8 +67,6 @@ h1 { font-size: clamp(42px, 4.65vw, 65px); line-height: 1; font-weight: 705; let
 .reg-br { bottom: 17px; right: 21px; }
 .answer-tray, .win-tray { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 87px; padding: 16px 25px; }
 .tray-label { font-weight: 680; font-size: 17px; letter-spacing: -.035em; }
-.tray-prompt { min-width: 0; }
-#center-readout { display: block; margin-top: 3px; color: var(--pine); font: 720 24px/1.1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
 body[data-phase="final"] .answer-tray { background: #edf4dc; }
 .choices { display: flex; gap: 8px; }
 .choice { min-width: 46px; height: 46px; border: 1.3px solid #9cac91; background: #fffef6; border-radius: 11px; box-shadow: 0 2px 0 #bac6ac; font-weight: 700; font-size: 23px; font-variant-numeric: tabular-nums; }
@@ -160,8 +158,6 @@ dialog p { color: #4d6052; line-height: 1.5; margin: 13px 0; }
   .reg-br { right: 12px; bottom: 10px; }
   .answer-tray { min-height: 0; padding: 11px 15px 15px; gap: 7px; }
   .tray-label { font-size: 15px; }
-  body[data-phase="final"] .tray-prompt { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  #center-readout { margin: 0; font-size: 21px; }
   #feedback { padding: 0 15px 12px; font-size: 14px; }
   .progress-head { padding: 16px 19px; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
   .progress-head h2 { font-size: 21px; }

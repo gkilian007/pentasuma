@@ -50,23 +50,18 @@
   function direction(index) { return -Math.PI / 2 + index * turn; }
 
   function hubNumberPosition(index, open) {
-    return polar(open ? 98 : 43, direction(index));
+    return polar(open ? 88 : 43, direction(index));
   }
 
-  function hubEquation(state) {
-    const { anchor, partner, total, partnerFound } = state.center;
-    const won = state.phase === "won";
-    const second = partnerFound || won ? partner : "?";
-    const result = won ? total : "?";
+  function solvedEquation({ pair, answer }) {
     const equation = node("g", {
       role: "img", "data-hub-equation": "",
-      "aria-label": anchor + " más " + (second === "?" ? "incógnita" : second) +
-        " igual a " + (result === "?" ? "incógnita" : result),
+      "aria-label": pair[0] + " más " + pair[1] + " igual a " + answer,
       "pointer-events": "none"
     });
     equation.append(
-      label(anchor + " + " + second, 0, -17, 26, { fill: "#fffcee", "font-weight": 760 }),
-      label("= " + result, 0, 15, 30, { fill: "#ecf6ad", "font-weight": 780 })
+      label(pair.join(" + "), 0, -17, 26, { fill: "#fffcee", "font-weight": 760 }),
+      label("= " + answer, 0, 15, 30, { fill: "#ecf6ad", "font-weight": 780 })
     );
     return equation;
   }
@@ -103,9 +98,9 @@
     const count = state.solved.filter(Boolean).length;
     const radius = open ? openHubRadius : outerRadius;
     const outer = pentagon(radius, hubRotation);
-    const inner = pentagon(open ? 69 : 24, hubRotation);
+    const inner = pentagon(won ? 69 : open ? 35 : 24, hubRotation);
     const center = node("g", { "data-hub": "", role: "group", class: opening ? "suma-hub-opening" : "",
-      "aria-label": "Centro de la flor, " + count + " de cinco respuestas" });
+      "aria-label": open ? "Grupo F, centro de la flor" : "Centro de la flor, " + count + " de cinco respuestas" });
     center.append(polygon(outer, { fill: "#f3f4e5", stroke: leaf, "stroke-width": 2 }));
 
     for (let i = 0; i < 5; i++) {
@@ -118,9 +113,8 @@
       const next = (i + 1) % 5;
       const isWrong = selectable && state.wrong?.group === -1 && state.wrong.index === i;
       const isHint = selectable && state.hint === value;
-      const isTotal = won && value === state.center.total;
-      const isUsed = open && (value === state.center.anchor || (state.center.partnerFound && value === state.center.partner));
-      let fill = filled ? (isUsed ? "#b9d994" : "#dcebc4") : "#f4f3e7";
+      const isTotal = won && value === state.finalSolution.answer;
+      let fill = filled ? "#dcebc4" : "#f4f3e7";
       if (isTotal) fill = "#cced89";
       if (isHint) fill = "#e5ef77";
       if (isWrong) fill = "#f5c5a9";
@@ -141,7 +135,9 @@
     center.append(
       polygon(outer, { fill: "none", stroke: open ? pine : leaf, "stroke-width": open ? 3.4 : 1.9, "pointer-events": "none" }),
       polygon(inner, { fill: open ? pine : "#e4ecd5", stroke: open ? "#30553d" : "#98ae86", "stroke-width": 1.7, "pointer-events": "none" }),
-      open ? hubEquation(state) : bud(state.solved)
+      won ? solvedEquation(state.finalSolution) : open
+        ? label("F", 0, 1, 23, { fill: "#fffbed", "aria-hidden": "true" })
+        : bud(state.solved)
     );
     if (opening) center.append(bloomOutline());
     return center;
