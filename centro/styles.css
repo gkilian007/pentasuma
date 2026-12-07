@@ -106,7 +106,6 @@ body[data-phase="final"] .answer-tray { background: #edf4dc; }
 .final-track small { margin-top: 3px; font-size: 13px; color: #56654f; }
 .win-tray { background: #e7f2ce; }
 .win-tray strong { font-size: 22px; letter-spacing: -.05em; }
-.win-tray p { font-size: 16px; margin-top: 2px; }
 dialog { width: min(430px, calc(100% - 30px)); border: 1px solid #9aa98e; border-radius: 21px; background: var(--paper); color: var(--ink); padding: 0; box-shadow: 0 14px 80px #17372840; max-height: 90dvh; }
 dialog::backdrop { background: #16322575; backdrop-filter: blur(2px); }
 .dialog-inner { padding: 31px; position: relative; }

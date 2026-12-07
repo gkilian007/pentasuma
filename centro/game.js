@@ -186,7 +186,7 @@
       if (isCenter) {
         state.won = true;
         write(progressKey(state.seed, 'won'), '1');
-        notify('¡Correcto! ' + equation(solution) + '. Has completado la flor.');
+        notify('Resultado final: ' + solution.answer + '.');
         chime('win');
       } else {
         state.solved[groupIndex] = true;
@@ -253,7 +253,7 @@
     const stage = phase();
     const isPlay = stage === 'play';
     const completed = state.solved.filter(Boolean).length;
-    const finalSolution = SumaEngine.solveGroup(puzzle.final);
+    const winningNumber = SumaEngine.solveGroup(puzzle.final).answer;
     document.body.dataset.phase = stage;
     byId('solved-count').textContent = completed;
     byId('current-group').textContent = isPlay ? 'Grupo ' + letters[state.active] : state.won ? 'Flor completa' : 'Centro de la flor';
@@ -261,7 +261,6 @@
     byId('tip').disabled = hint !== null;
     byId('answer-tray').hidden = state.won;
     byId('win-tray').hidden = !state.won;
-    byId('win-equation').textContent = state.won ? equation(finalSolution) : '';
     const values = isPlay ? puzzle.groups[state.active] : puzzle.final;
     Array.from(buttons.children).forEach((button, index) => {
       button.textContent = values[index];
@@ -280,12 +279,11 @@
     const finalTrack = byId('final-track');
     finalTrack.classList.toggle('active', !isPlay);
     setIcon(finalTrack, isPlay ? 'lock' : state.won ? 'check' : 'flag');
-    byId('final-caption').textContent = isPlay ? 'Cada pétalo aporta un número' : state.won ? equation(finalSolution) : 'Elige la suma';
+    byId('final-caption').textContent = isPlay ? 'Cada pétalo aporta un número' : state.won ? String(winningNumber) : 'Elige la suma';
     SumaBoard.draw(board, {
       groups: puzzle.groups, final: puzzle.final, solved: state.solved, active: state.active,
       phase: stage, onPick: pick, onGroup: selectGroup, hint, wrong, justSolved,
-      winningNumber: finalSolution.answer,
-      finalSolution
+      winningNumber
     });
   }
 
