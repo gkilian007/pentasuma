@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5eb">
+  <title>Pentasuma · La suma oculta</title>
+  <link rel="icon" type="image/svg+xml" href="assets/flor.svg">
+  <link rel="preload" href="assets/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="engine.js"></script>
+  <script defer src="board.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body data-phase="play">
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C9.4 4.7 5.7 4.4 2.8 5.3v13c3-.9 6.3-.6 9.2 1.2 2.9-1.8 6.2-2.1 9.2-1.2v-13c-2.9-.9-6.6-.6-9.2 1.2Zm0 0v13"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h2.5c4.3 0 7.3 12 12 12H21m-3-3 3 3-3 3M3 18h2.5c1.7 0 3.2-1.7 4.6-4m3.7-5.3C15 7 16 6 17.5 6H21m-3-3 3 3-3 3"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M8.8 15.6a6.4 6.4 0 1 1 6.4 0c-.9.6-1.2 1.5-1.2 2.4h-4c0-.9-.3-1.8-1.2-2.4ZM10 21h4"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 9c2 1.7 2 4.3 0 6m3-9c4.2 3.1 4.2 8.9 0 12"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-4 9 3 14-1v11c-5 4-9-3-14 1"/></symbol>
+    </defs>
+  </svg>
+  <a class="skip" href="#main">Ir al juego</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <div class="wordmark"><img width="40" height="40" alt="" src="assets/flor.svg">Pentasuma</div>
+      <div class="head-actions">
+        <button type="button" class="help-button" id="help"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Cómo jugar</button>
+        <span class="head-divider" aria-hidden="true"></span>
+        <button type="button" class="sound-button" id="sound" aria-label="Activar sonido" aria-pressed="false" title="Activar sonido"><svg class="icon" aria-hidden="true"><use href="#i-mute"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="main" tabindex="-1">
+    <div class="intro">
+      <div>
+        <h1>La suma oculta<span class="title-dot">.</span></h1>
+        <p>En cada grupo, toca el número que es la suma de otros dos.</p>
+      </div>
+      <button type="button" class="outline-button" id="new-game" aria-label="Nuevo tablero" title="Nuevo tablero"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg><span>Nuevo<span class="new-full"> tablero</span></span></button>
+    </div>
+    <div class="layout">
+      <section class="game-card" aria-label="Tablero de sumas">
+        <div class="board-field">
+          <div class="field-tools">
+            <span class="group-pill"><i aria-hidden="true"></i><span id="current-group">Grupo A</span></span>
+            <button type="button" class="tip-button" id="tip"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>Pista</button>
+          </div>
+          <div id="board" aria-label="Flor de cinco pentágonos"></div>
+          <i class="reg reg-bl" aria-hidden="true"></i><i class="reg reg-br" aria-hidden="true"></i>
+        </div>
+        <div class="answer-tray" id="answer-tray">
+          <div class="tray-label" id="choice-label">Elige la suma</div>
+          <div class="choices" id="choices" role="group" aria-labelledby="choice-label"></div>
+        </div>
+        <p id="feedback" aria-live="polite" aria-atomic="true"></p>
+        <div class="win-tray" id="win-tray" hidden>
+          <div><strong>¡Flor resuelta!</strong><p id="win-equation"></p></div>
+          <button type="button" class="primary-button" id="win-next">Jugar otra vez<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+      <aside class="progress-card" aria-labelledby="progress-heading">
+        <div class="progress-head">
+          <div class="progress-motif" aria-hidden="true"></div>
+          <h2 id="progress-heading">Tu progreso</h2>
+          <p class="count"><b id="solved-count">0</b><span> / 5</span></p>
+          <div class="progress-caption">grupos resueltos</div>
+          <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <ol class="track" id="track" aria-label="Grupos del tablero"></ol>
+        <div class="final-track" id="final-track">
+          <span class="final-symbol"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+          <div><strong>Suma final</strong><small id="final-caption">Resuelve los cinco grupos</small></div>
+        </div>
+      </aside>
+    </div>
+    <noscript>Activa JavaScript para jugar a Pentasuma.</noscript>
+  </main>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-inner">
+      <button type="button" class="dialog-x" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <img class="dialog-flower" alt="" width="42" height="42" src="assets/flor.svg">
+      <h2 id="help-title">Cómo jugar</h2>
+      <p>En un grupo de cinco números, busca dos que, al sumarse, den un tercero del mismo grupo.</p>
+      <div class="math-example" aria-label="Ejemplo: dos más cinco es igual a siete"><span>2</span> + <span>5</span> = <b>7</b></div>
+      <p>En este ejemplo tocarías el <strong>7</strong>. Puedes tocar el tablero o los botones de debajo.</p>
+      <p>Las cinco respuestas formarán otro grupo. Encuentra su suma para completar la flor.</p>
+      <button type="button" class="primary-button dialog-close">Entendido<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+    </div>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-inner">
+      <button type="button" class="dialog-x" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <h2 id="reset-title">¿Cambiar de tablero?</h2>
+      <p>Empezarás una flor nueva y se perderá el progreso de esta partida.</p>
+      <div class="dialog-actions"><button type="button" class="outline-button dialog-close">Seguir jugando</button><button type="button" class="primary-button" id="confirm-reset">Nuevo tablero</button></div>
+    </div>
+  </dialog>
+</body>
+</html>
